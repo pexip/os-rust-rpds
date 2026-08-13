@@ -1,51 +1,56 @@
 Source: rust-rpds
 Section: rust
-Priority: optional
-Build-Depends: debhelper (>= 12),
- dh-cargo (>= 25),
- cargo:native <!nocheck>,
- rustc:native <!nocheck>,
+Build-Depends: debhelper-compat (= 13),
+ dh-sequence-cargo
+Build-Depends-Arch: cargo:native <!nocheck>,
+ rustc:native (>= 1.85.0) <!nocheck>,
  libstd-rust-dev <!nocheck>,
- librust-archery-1+default-dev (>= 1.1.0-~~) <!nocheck>,
- librust-archery-1+triomphe-dev (>= 1.1.0-~~) <!nocheck>
+ librust-archery-1+default-dev (>= 1.2.2) <!nocheck>,
+ librust-archery-1+triomphe-dev (>= 1.2.2) <!nocheck>,
+ librust-smallvec-1+const-generics-dev (>= 1.15.1) <!nocheck>,
+ librust-smallvec-1+default-dev (>= 1.15.1) <!nocheck>
 Maintainer: Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
 Uploaders:
  Roland Mas <lolando@debian.org>
-Standards-Version: 4.6.1
+Standards-Version: 4.7.4
 Vcs-Git: https://salsa.debian.org/rust-team/debcargo-conf.git [src/rpds]
 Vcs-Browser: https://salsa.debian.org/rust-team/debcargo-conf/tree/master/src/rpds
 Homepage: https://github.com/orium/rpds
 X-Cargo-Crate: rpds
-Rules-Requires-Root: no
+X-Cargo-Crate-Version: 1.2.1
 
 Package: librust-rpds-dev
 Architecture: any
 Multi-Arch: same
 Depends:
  ${misc:Depends},
- librust-archery-1+default-dev (>= 1.1.0-~~),
- librust-archery-1+triomphe-dev (>= 1.1.0-~~),
- librust-serde-1-dev (>= 1.0.149-~~)
+ librust-archery-1+default-dev (>= 1.2.2),
+ librust-archery-1+triomphe-dev (>= 1.2.2),
+ librust-rayon-1+default-dev (>= 1.12.0),
+ librust-serde-1-dev (>= 1.0.228),
+ librust-smallvec-1+const-generics-dev (>= 1.15.1),
+ librust-smallvec-1+default-dev (>= 1.15.1)
 Provides:
  librust-rpds+default-dev (= ${binary:Version}),
- librust-rpds+fatal-warnings-dev (= ${binary:Version}),
+ librust-rpds+rayon-dev (= ${binary:Version}),
  librust-rpds+serde-dev (= ${binary:Version}),
  librust-rpds+std-dev (= ${binary:Version}),
  librust-rpds-1-dev (= ${binary:Version}),
  librust-rpds-1+default-dev (= ${binary:Version}),
- librust-rpds-1+fatal-warnings-dev (= ${binary:Version}),
+ librust-rpds-1+rayon-dev (= ${binary:Version}),
  librust-rpds-1+serde-dev (= ${binary:Version}),
  librust-rpds-1+std-dev (= ${binary:Version}),
- librust-rpds-1.1-dev (= ${binary:Version}),
- librust-rpds-1.1+default-dev (= ${binary:Version}),
- librust-rpds-1.1+fatal-warnings-dev (= ${binary:Version}),
- librust-rpds-1.1+serde-dev (= ${binary:Version}),
- librust-rpds-1.1+std-dev (= ${binary:Version}),
- librust-rpds-1.1.0-dev (= ${binary:Version}),
- librust-rpds-1.1.0+default-dev (= ${binary:Version}),
- librust-rpds-1.1.0+fatal-warnings-dev (= ${binary:Version}),
- librust-rpds-1.1.0+serde-dev (= ${binary:Version}),
- librust-rpds-1.1.0+std-dev (= ${binary:Version})
+ librust-rpds-1.2-dev (= ${binary:Version}),
+ librust-rpds-1.2+default-dev (= ${binary:Version}),
+ librust-rpds-1.2+rayon-dev (= ${binary:Version}),
+ librust-rpds-1.2+serde-dev (= ${binary:Version}),
+ librust-rpds-1.2+std-dev (= ${binary:Version}),
+ librust-rpds-1.2.1-dev (= ${binary:Version}),
+ librust-rpds-1.2.1+default-dev (= ${binary:Version}),
+ librust-rpds-1.2.1+rayon-dev (= ${binary:Version}),
+ librust-rpds-1.2.1+serde-dev (= ${binary:Version}),
+ librust-rpds-1.2.1+std-dev (= ${binary:Version})
+Breaks:
+ rustc (<< 1.85.0~)
 Description: Persistent data structures with structural sharing - Rust source code
- This package contains the source for the Rust rpds crate, packaged by debcargo
- for use with cargo and dh-cargo.
+ Source code for Debianized Rust crate "rpds"

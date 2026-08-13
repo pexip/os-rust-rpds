@@ -1,11 +1,4 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
-#![cfg_attr(feature = "fatal-warnings", deny(warnings))]
-
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use rpds::VectorSync;
 use std::hint::black_box;
 
@@ -21,7 +14,7 @@ fn rpds_vector_syncpush_back(c: &mut Criterion) {
             }
 
             vector
-        })
+        });
     });
 }
 
@@ -37,7 +30,7 @@ fn rpds_vector_syncpush_back_mut(c: &mut Criterion) {
             }
 
             vector
-        })
+        });
     });
 }
 
@@ -104,10 +97,11 @@ fn rpds_vector_syncget(c: &mut Criterion) {
             for i in 0..limit {
                 black_box(vector.get(i));
             }
-        })
+        });
     });
 }
 
+#[allow(clippy::explicit_iter_loop)]
 fn rpds_vector_synciterate(c: &mut Criterion) {
     let limit = 1_000_000;
     let mut vector: VectorSync<usize> = VectorSync::new_sync();
@@ -121,7 +115,7 @@ fn rpds_vector_synciterate(c: &mut Criterion) {
             for i in vector.iter() {
                 black_box(i);
             }
-        })
+        });
     });
 }
 

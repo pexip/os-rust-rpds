@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use crate::List;
 use archery::*;
 use core::cmp::Ordering;
@@ -134,11 +129,7 @@ where
     pub fn pop(&self) -> Option<Stack<T, P>> {
         let mut new_stack = self.clone();
 
-        if new_stack.pop_mut() {
-            Some(new_stack)
-        } else {
-            None
-        }
+        if new_stack.pop_mut() { Some(new_stack) } else { None }
     }
 
     pub fn pop_mut(&mut self) -> bool {

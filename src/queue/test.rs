@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use super::*;
 use pretty_assertions::assert_eq;
 use static_assertions::assert_impl_all;
@@ -110,16 +105,14 @@ mod iter {
         queue.dequeue_mut();
         queue.enqueue_mut(2);
         queue.enqueue_mut(3);
-        let mut expected = 1;
+
         let mut left = 3;
 
-        for n in &queue {
+        for (expected, n) in (1..).zip(&queue) {
             left -= 1;
 
             assert!(left >= 0);
             assert_eq!(*n, expected);
-
-            expected += 1;
         }
 
         assert_eq!(left, 0);
@@ -353,7 +346,7 @@ fn test_partial_ord() {
     let queue_1_prime = queue!["a"];
     let queue_2 = queue!["b"];
     let queue_3 = queue![0.0];
-    let queue_4 = queue![core::f32::NAN];
+    let queue_4 = queue![f32::NAN];
 
     assert_eq!(queue_1.partial_cmp(&queue_1_prime), Some(Ordering::Equal));
     assert_eq!(queue_1.partial_cmp(&queue_2), Some(Ordering::Less));
@@ -428,10 +421,9 @@ fn test_clone() {
 #[cfg(feature = "serde")]
 #[test]
 fn test_serde() {
-    use bincode::{deserialize, serialize};
     let queue: Queue<i32> = queue![5, 6, 7, 8];
-    let encoded = serialize(&queue).unwrap();
-    let decoded: Queue<i32> = deserialize(&encoded).unwrap();
+    let encoded = serde_json::to_string(&queue).unwrap();
+    let decoded: Queue<i32> = serde_json::from_str(&encoded).unwrap();
 
     assert_eq!(queue, decoded);
 }

@@ -1,5 +1,25 @@
 # Release notes
 
+## 1.2.1
+
+* Improved the performance of the `HashTrie{Map,Set}`.
+* Improved the performance of the `HashTrie{Map,Set}` iterator.
+* Updated dependencies.
+
+## 1.2.0
+
+* Added parallel iterator support for `HashTrieMapSync`.
+* Added `ptr_eq()` to `{HashTrie,RedBlackTree}Map` and `{HashTrie,RedBlackTree}Set`.
+
+## 1.1.2
+
+* Relicensed project under the MIT license.
+* Updated dependencies.
+
+## 1.1.1
+
+* Updated dependencies.
+
 ## 1.1.0
 
 * Use [triomphe](https://crates.io/crates/triomphe) reference-counting pointer by default in `Sync` data structures,

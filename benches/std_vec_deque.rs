@@ -1,11 +1,4 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
-#![cfg_attr(feature = "fatal-warnings", deny(warnings))]
-
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::collections::VecDeque;
 use std::hint::black_box;
 
@@ -21,7 +14,7 @@ fn std_vec_dequeue_push_back(c: &mut Criterion) {
             }
 
             deque
-        })
+        });
     });
 }
 
@@ -50,6 +43,7 @@ fn std_vec_dequeue_pop_front(c: &mut Criterion) {
     });
 }
 
+#[allow(clippy::explicit_iter_loop)]
 fn std_vec_dequeue_iterate(c: &mut Criterion) {
     let limit = 100_000;
     let mut deque: VecDeque<usize> = VecDeque::new();
@@ -63,7 +57,7 @@ fn std_vec_dequeue_iterate(c: &mut Criterion) {
             for i in deque.iter() {
                 black_box(i);
             }
-        })
+        });
     });
 }
 

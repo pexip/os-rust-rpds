@@ -1,11 +1,6 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
+#![allow(clippy::cast_possible_wrap)]
 
-#![cfg_attr(feature = "fatal-warnings", deny(warnings))]
-
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::collections::HashMap;
 use std::hint::black_box;
 
@@ -21,7 +16,7 @@ fn std_hash_map_insert(c: &mut Criterion) {
             }
 
             map
-        })
+        });
     });
 }
 
@@ -63,7 +58,7 @@ fn std_hash_map_get(c: &mut Criterion) {
             for i in 0..limit {
                 black_box(map.get(&i));
             }
-        })
+        });
     });
 }
 
@@ -80,7 +75,7 @@ fn std_hash_map_iterate(c: &mut Criterion) {
             for kv in &map {
                 black_box(kv);
             }
-        })
+        });
     });
 }
 
