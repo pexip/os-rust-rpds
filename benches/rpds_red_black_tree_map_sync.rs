@@ -1,11 +1,4 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
-#![cfg_attr(feature = "fatal-warnings", deny(warnings))]
-
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use rpds::RedBlackTreeMapSync;
 use std::hint::black_box;
 
@@ -21,7 +14,7 @@ fn rpds_red_black_tree_map_sync_insert(c: &mut Criterion) {
             }
 
             map
-        })
+        });
     });
 }
 
@@ -37,7 +30,7 @@ fn rpds_red_black_tree_map_sync_insert_mut(c: &mut Criterion) {
             }
 
             map
-        })
+        });
     });
 }
 
@@ -104,10 +97,11 @@ fn rpds_red_black_tree_map_sync_get(c: &mut Criterion) {
             for i in 0..limit {
                 black_box(map.get(&i));
             }
-        })
+        });
     });
 }
 
+#[allow(clippy::explicit_iter_loop)]
 fn rpds_red_black_tree_map_sync_iterate(c: &mut Criterion) {
     let limit = 1_000_000;
     let mut map = RedBlackTreeMapSync::new_sync();
@@ -121,7 +115,7 @@ fn rpds_red_black_tree_map_sync_iterate(c: &mut Criterion) {
             for kv in map.iter() {
                 black_box(kv);
             }
-        })
+        });
     });
 }
 

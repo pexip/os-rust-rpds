@@ -1,10 +1,5 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
-use crate::map::red_black_tree_map;
 use crate::RedBlackTreeMap;
+use crate::map::red_black_tree_map;
 use archery::{ArcTK, RcK, SharedPointerKind};
 use core::borrow::Borrow;
 use core::cmp::Ordering;
@@ -168,7 +163,7 @@ where
         T: Borrow<V>,
         V: Ord,
     {
-        self.map.get_key_value(v).map(|(k, _)| k)
+        self.map.get_key_value(v).map(|(k, ())| k)
     }
 
     #[must_use]
@@ -182,12 +177,12 @@ where
 
     #[must_use]
     pub fn first(&self) -> Option<&T> {
-        self.map.first().map(|(k, _)| k)
+        self.map.first().map(|(k, ())| k)
     }
 
     #[must_use]
     pub fn last(&self) -> Option<&T> {
-        self.map.last().map(|(k, _)| k)
+        self.map.last().map(|(k, ())| k)
     }
 
     #[must_use]
@@ -216,7 +211,7 @@ where
     ///
     /// This would return true if you’re comparing a set to itself,
     /// or if you’re comparing a set to a fresh clone of itself.
-    fn ptr_eq<PO: SharedPointerKind>(&self, other: &RedBlackTreeSet<T, PO>) -> bool {
+    pub fn ptr_eq<PO: SharedPointerKind>(&self, other: &RedBlackTreeSet<T, PO>) -> bool {
         self.map.ptr_eq(&other.map)
     }
 
@@ -279,7 +274,7 @@ where
         Q: Ord + ?Sized,
         RB: RangeBounds<Q>,
     {
-        self.map.range(range).map(|(k, _)| k)
+        self.map.range(range).map(|(k, ())| k)
     }
 }
 

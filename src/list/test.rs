@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use super::*;
 use pretty_assertions::assert_eq;
 use static_assertions::assert_impl_all;
@@ -18,6 +13,7 @@ mod iter {
     use super::*;
     use pretty_assertions::assert_eq;
 
+    #[allow(clippy::explicit_iter_loop)]
     #[test]
     fn test_iter() {
         let limit = 1024;
@@ -257,7 +253,7 @@ fn test_partial_ord() {
     let list_1_prime = list!["a"];
     let list_2 = list!["b"];
     let list_3 = list![0.0];
-    let list_4 = list![core::f32::NAN];
+    let list_4 = list![f32::NAN];
 
     assert_eq!(list_1.partial_cmp(&list_1_prime), Some(Ordering::Equal));
     assert_eq!(list_1.partial_cmp(&list_2), Some(Ordering::Less));
@@ -335,8 +331,10 @@ fn test_clone() {
 fn test_drop_list() {
     // When it is dropped, it will set the variable it owned to false.
     use core::cell::Cell;
+
     struct DropStruct<'a>(&'a Cell<bool>);
-    impl<'a> Drop for DropStruct<'a> {
+
+    impl Drop for DropStruct<'_> {
         fn drop(&mut self) {
             self.0.set(false);
         }
@@ -399,10 +397,9 @@ fn test_drop_large() {
 #[cfg(feature = "serde")]
 #[test]
 fn test_serde() {
-    use bincode::{deserialize, serialize};
     let list: List<i32> = list![5, 6, 7, 8];
-    let encoded = serialize(&list).unwrap();
-    let decoded: List<i32> = deserialize(&encoded).unwrap();
+    let encoded = serde_json::to_string(&list).unwrap();
+    let decoded: List<i32> = serde_json::from_str(&encoded).unwrap();
 
     assert_eq!(list, decoded);
 }

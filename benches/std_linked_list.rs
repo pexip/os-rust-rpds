@@ -1,11 +1,4 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
-#![cfg_attr(feature = "fatal-warnings", deny(warnings))]
-
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::collections::LinkedList;
 use std::hint::black_box;
 
@@ -21,7 +14,7 @@ fn std_linked_list_push_front(c: &mut Criterion) {
             }
 
             linked_list
-        })
+        });
     });
 }
 
@@ -37,7 +30,7 @@ fn std_linked_list_push_back(c: &mut Criterion) {
             }
 
             linked_list
-        })
+        });
     });
 }
 
@@ -104,7 +97,7 @@ fn std_linked_list_iterate(c: &mut Criterion) {
             for i in &linked_list {
                 black_box(i);
             }
-        })
+        });
     });
 }
 

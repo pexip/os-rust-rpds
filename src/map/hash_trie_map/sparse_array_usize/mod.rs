@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use alloc::vec::Vec;
 use core::mem::size_of_val;
 use core::slice;
@@ -15,17 +10,20 @@ pub struct SparseArrayUsize<T> {
     array: Vec<T>,
 }
 
-mod sparse_array_usize_utils {
-    #[inline]
-    pub fn map_index(bitmap: usize, virtual_index: usize) -> Option<usize> {
-        if bitmap & (1_usize << virtual_index) == 0 {
-            None
-        } else {
-            let mask = (1_usize << virtual_index) - 1;
-
-            Some((bitmap & mask).count_ones() as usize)
-        }
+#[inline(always)]
+fn map_index(bitmap: usize, virtual_index: usize) -> Option<usize> {
+    match bitmap & (1_usize << virtual_index) {
+        0 => None,
+        _ => Some(rank(bitmap, virtual_index)),
     }
+}
+
+/// Returns the number of elements set in indexes preceding `virtual_index`.
+#[inline(always)]
+fn rank(bitmap: usize, virtual_index: usize) -> usize {
+    let mask = (1_usize << virtual_index) - 1;
+
+    (bitmap & mask).count_ones() as usize
 }
 
 impl<T> SparseArrayUsize<T> {
@@ -37,14 +35,14 @@ impl<T> SparseArrayUsize<T> {
     pub fn get(&self, index: usize) -> Option<&T> {
         debug_assert!(index < 8 * size_of_val(&self.bitmap));
 
-        sparse_array_usize_utils::map_index(self.bitmap, index).map(|i| &self.array[i])
+        map_index(self.bitmap, index).map(|i| &self.array[i])
     }
 
     #[inline]
     pub fn get_mut(&mut self, index: usize) -> Option<&mut T> {
         debug_assert!(index < 8 * size_of_val(&self.bitmap));
 
-        sparse_array_usize_utils::map_index(self.bitmap, index).map(move |i| &mut self.array[i])
+        map_index(self.bitmap, index).map(move |i| &mut self.array[i])
     }
 
     #[inline]
@@ -57,23 +55,27 @@ impl<T> SparseArrayUsize<T> {
         self.array.pop()
     }
 
+    #[cfg(feature = "rayon")]
+    pub(crate) fn as_slice(&self) -> &[T] {
+        self.array.as_slice()
+    }
+
     pub fn set(&mut self, index: usize, value: T) {
         debug_assert!(index < 8 * size_of_val(&self.bitmap));
 
-        match sparse_array_usize_utils::map_index(self.bitmap, index) {
+        match map_index(self.bitmap, index) {
             Some(i) => self.array[i] = value,
             None => {
-                let new_bitmap = self.bitmap | (1 << index);
-                let i = sparse_array_usize_utils::map_index(new_bitmap, index).unwrap();
+                let i = rank(self.bitmap, index);
 
-                self.bitmap = new_bitmap;
+                self.bitmap |= 1 << index;
                 self.array.insert(i, value);
             }
         }
     }
 
     pub fn remove(&mut self, index: usize) {
-        if let Some(i) = sparse_array_usize_utils::map_index(self.bitmap, index) {
+        if let Some(i) = map_index(self.bitmap, index) {
             self.bitmap ^= 1 << index;
             self.array.remove(i);
         }
@@ -91,7 +93,14 @@ impl<T> SparseArrayUsize<T> {
 
 impl<T: Clone> Clone for SparseArrayUsize<T> {
     fn clone(&self) -> SparseArrayUsize<T> {
-        SparseArrayUsize { bitmap: self.bitmap, array: Vec::clone(&self.array) }
+        let len = self.array.len();
+        // Over-allocate by 1 because the common case is cloning to insert a
+        // new element. Cap at the bitmap width so we never allocate more than
+        // the maximum possible number of entries.
+        let cap = core::cmp::min(len + 1, 8 * size_of_val(&self.bitmap));
+        let mut array = Vec::with_capacity(cap);
+        array.extend_from_slice(&self.array);
+        SparseArrayUsize { bitmap: self.bitmap, array }
     }
 }
 

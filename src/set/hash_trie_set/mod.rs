@@ -1,11 +1,6 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
+use crate::HashTrieMap;
 use crate::map::hash_trie_map;
 use crate::utils::DefaultBuildHasher;
-use crate::HashTrieMap;
 use archery::{ArcTK, RcK, SharedPointerKind};
 use core::borrow::Borrow;
 use core::fmt::Display;
@@ -193,7 +188,7 @@ where
         T: Borrow<V>,
         V: Hash + Eq,
     {
-        self.map.get_key_value(v).map(|(k, _)| k)
+        self.map.get_key_value(v).map(|(k, ())| k)
     }
 
     #[must_use]
@@ -214,7 +209,7 @@ where
     ///
     /// This would return true if you’re comparing a set to itself,
     /// or if you’re comparing a set to a fresh clone of itself.
-    fn ptr_eq<PO: SharedPointerKind, HO: BuildHasher + Clone>(
+    pub fn ptr_eq<PO: SharedPointerKind, HO: BuildHasher + Clone>(
         &self,
         other: &HashTrieSet<T, PO, HO>,
     ) -> bool {
@@ -247,6 +242,7 @@ where
         self.size() == 0
     }
 
+    #[allow(clippy::iter_without_into_iter)]
     pub fn iter(&self) -> Iter<'_, T, P> {
         self.map.keys()
     }
