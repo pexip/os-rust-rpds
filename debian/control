@@ -18,7 +18,7 @@ Vcs-Browser: https://salsa.debian.org/rust-team/debcargo-conf/tree/master/src/rp
 Homepage: https://github.com/orium/rpds
 X-Cargo-Crate: rpds
 Rules-Requires-Root: no
-XS-Pexip-Upstream: http://deb.debian.org/debian/ trixie
+XS-Pexip-Upstream: http://deb.debian.org/debian/ forky
 
 Package: librust-rpds-dev
 Architecture: any
