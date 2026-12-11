@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use super::*;
 use alloc::vec::Vec;
 use pretty_assertions::assert_eq;
@@ -19,6 +14,7 @@ mod iter {
     use super::*;
     use pretty_assertions::assert_eq;
 
+    #[allow(clippy::never_loop)]
     #[test]
     fn test_iter_empty() {
         let set: HashTrieSet<i32> = HashTrieSet::new();
@@ -338,10 +334,9 @@ fn test_clone() {
 #[cfg(feature = "serde")]
 #[test]
 fn test_serde() {
-    use bincode::{deserialize, serialize};
     let set: HashTrieSet<i32> = ht_set![5, 6, 7, 8];
-    let encoded = serialize(&set).unwrap();
-    let decoded: HashTrieSet<i32> = deserialize(&encoded).unwrap();
+    let encoded = serde_json::to_string(&set).unwrap();
+    let decoded: HashTrieSet<i32> = serde_json::from_str(&encoded).unwrap();
 
     assert_eq!(set, decoded);
 }

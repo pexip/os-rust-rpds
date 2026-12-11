@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use super::*;
 use alloc::vec::Vec;
 use pretty_assertions::assert_eq;
@@ -188,7 +183,7 @@ fn test_partial_ord() {
     let stack_1_prime = stack!["a"];
     let stack_2 = stack!["b"];
     let stack_3 = stack![0.0];
-    let stack_4 = stack![core::f32::NAN];
+    let stack_4 = stack![f32::NAN];
 
     assert_eq!(stack_1.partial_cmp(&stack_1_prime), Some(Ordering::Equal));
     assert_eq!(stack_1.partial_cmp(&stack_2), Some(Ordering::Less));
@@ -263,10 +258,9 @@ fn test_clone() {
 #[cfg(feature = "serde")]
 #[test]
 fn test_serde() {
-    use bincode::{deserialize, serialize};
     let stack: Stack<i32> = stack![5, 6, 7, 8];
-    let encoded = serialize(&stack).unwrap();
-    let decoded: Stack<i32> = deserialize(&encoded).unwrap();
+    let encoded = serde_json::to_string(&stack).unwrap();
+    let decoded: Stack<i32> = serde_json::from_str(&encoded).unwrap();
 
     assert_eq!(stack, decoded);
 }

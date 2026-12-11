@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use alloc::vec::Vec;
 use archery::*;
 use core::borrow::Borrow;
@@ -176,16 +171,12 @@ where
     pub fn drop_first(&self) -> Option<List<T, P>> {
         let mut new_list = self.clone();
 
-        if new_list.drop_first_mut() {
-            Some(new_list)
-        } else {
-            None
-        }
+        if new_list.drop_first_mut() { Some(new_list) } else { None }
     }
 
     pub fn drop_first_mut(&mut self) -> bool {
-        self.head.take().map_or(false, |h| {
-            self.head = h.next.clone();
+        self.head.take().is_some_and(|h| {
+            self.head.clone_from(&h.next);
             self.length -= 1;
 
             if self.length == 0 {
@@ -417,10 +408,13 @@ where
     fn drop(&mut self) {
         let mut head = self.head.take();
         while let Some(node) = head {
-            if let Ok(mut node) = SharedPointer::try_unwrap(node) {
-                head = node.next.take();
-            } else {
-                break;
+            match SharedPointer::try_unwrap(node) {
+                Ok(mut node) => {
+                    head = node.next.take();
+                }
+                _ => {
+                    break;
+                }
             }
         }
     }
@@ -435,7 +429,7 @@ where
     length: usize,
 }
 
-impl<'a, T, P> IterPtr<'a, T, P>
+impl<T, P> IterPtr<'_, T, P>
 where
     P: SharedPointerKind,
 {
@@ -452,7 +446,7 @@ where
 
     fn next(&mut self) -> Option<&'a SharedPointer<T, P>> {
         match self.next {
-            Some(Node { value: ref v, next: ref t }) => {
+            Some(Node { value: v, next: t }) => {
                 self.next = t.as_ref().map(AsRef::as_ref);
                 self.length -= 1;
                 Some(v)
@@ -466,7 +460,7 @@ where
     }
 }
 
-impl<'a, T, P> ExactSizeIterator for IterPtr<'a, T, P> where P: SharedPointerKind {}
+impl<T, P> ExactSizeIterator for IterPtr<'_, T, P> where P: SharedPointerKind {}
 
 #[cfg(feature = "serde")]
 pub mod serde {

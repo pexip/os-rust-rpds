@@ -1,11 +1,4 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
-#![cfg_attr(feature = "fatal-warnings", deny(warnings))]
-
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 use rpds::List;
 use std::hint::black_box;
 
@@ -21,7 +14,7 @@ fn rpds_list_push_front(c: &mut Criterion) {
             }
 
             list
-        })
+        });
     });
 }
 
@@ -37,7 +30,7 @@ fn rpds_list_push_front_mut(c: &mut Criterion) {
             }
 
             list
-        })
+        });
     });
 }
 
@@ -141,6 +134,7 @@ fn rpds_list_reverse_mut(c: &mut Criterion) {
     });
 }
 
+#[allow(clippy::explicit_iter_loop)]
 fn rpds_list_iterate(c: &mut Criterion) {
     let limit = 100_000;
     let mut list = List::new();
@@ -154,7 +148,7 @@ fn rpds_list_iterate(c: &mut Criterion) {
             for i in list.iter() {
                 black_box(i);
             }
-        })
+        });
     });
 }
 

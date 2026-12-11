@@ -1,14 +1,11 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
+#[cfg(feature = "rayon")]
+mod rayon;
 mod sparse_array_usize;
 
 use super::entry::Entry;
+use crate::List;
 use crate::list;
 use crate::utils::DefaultBuildHasher;
-use crate::List;
 use alloc::vec::Vec;
 use archery::{ArcTK, RcK, SharedPointer, SharedPointerKind};
 use core::borrow::Borrow;
@@ -19,6 +16,7 @@ use core::iter;
 use core::iter::FromIterator;
 use core::ops::Index;
 use core::slice;
+use smallvec::SmallVec;
 use sparse_array_usize::SparseArrayUsize;
 
 type HashValue = u64;
@@ -213,7 +211,6 @@ mod node_utils {
     use super::HashValue;
     use core::hash::BuildHasher;
     use core::hash::Hash;
-    use core::hash::Hasher;
     use core::mem::size_of_val;
 
     /// Returns the index of the array for the given hash on depth `depth`.
@@ -237,11 +234,7 @@ mod node_utils {
     }
 
     pub fn hash<T: ?Sized + Hash, H: BuildHasher>(v: &T, hasher_builder: &H) -> HashValue {
-        let mut hasher = hasher_builder.build_hasher();
-
-        v.hash(&mut hasher);
-
-        hasher.finish()
+        hasher_builder.hash_one(v)
     }
 }
 
@@ -421,7 +414,7 @@ where
 
                                 self.compress();
                             }
-                        };
+                        }
 
                         removed
                     }
@@ -634,7 +627,7 @@ where
                                 *b = Bucket::Single(entry);
                             }
                             _ => (),
-                        };
+                        }
 
                         *bucket = Some(b);
 
@@ -854,7 +847,7 @@ where
     ///
     /// This would return true if you’re comparing a map to itself,
     /// or if you’re comparing a map to a fresh clone of itself.
-    pub(crate) fn ptr_eq<PO: SharedPointerKind, HO: BuildHasher>(
+    pub fn ptr_eq<PO: SharedPointerKind, HO: BuildHasher>(
         &self,
         other: &HashTrieMap<K, V, PO, HO>,
     ) -> bool {
@@ -878,6 +871,7 @@ where
         self.size() == 0
     }
 
+    #[allow(clippy::iter_without_into_iter)]
     pub fn iter(&self) -> Iter<'_, K, V, P> {
         self.iter_ptr().map(|e| (&e.key, &e.value))
     }
@@ -917,7 +911,7 @@ where
     }
 }
 
-impl<'a, K, Q: ?Sized, V, P, H: BuildHasher> Index<&'a Q> for HashTrieMap<K, V, P, H>
+impl<K, Q: ?Sized, V, P, H: BuildHasher> Index<&Q> for HashTrieMap<K, V, P, H>
 where
     K: Eq + Hash + Borrow<Q>,
     Q: Hash + Eq,
@@ -971,7 +965,7 @@ where
             return true;
         }
         self.size() == other.size()
-            && self.iter().all(|(key, value)| other.get(key).map_or(false, |v| *value == *v))
+            && self.iter().all(|(key, value)| other.get(key).is_some_and(|v| *value == *v))
     }
 }
 
@@ -1040,12 +1034,16 @@ where
     }
 }
 
+const ITER_STACK_N_INLINE: usize = 4;
+
+type IterPtrStack<'a, K, V, P> = SmallVec<[IterStackElement<'a, K, V, P>; ITER_STACK_N_INLINE]>;
+
 #[derive(Debug)]
 pub struct IterPtr<'a, K, V, P>
 where
     P: SharedPointerKind,
 {
-    stack: Vec<IterStackElement<'a, K, V, P>>,
+    stack: IterPtrStack<'a, K, V, P>,
     size: usize,
 }
 
@@ -1055,7 +1053,7 @@ where
     P: SharedPointerKind,
 {
     Branch(slice::Iter<'a, SharedPointer<Node<K, V, P>, P>>),
-    LeafCollision(list::Iter<'a, EntryWithHash<K, V, P>, P>),
+    LeafCollision(list::IterPtr<'a, EntryWithHash<K, V, P>, P>),
     LeafSingle(iter::Once<&'a SharedPointer<Entry<K, V>, P>>),
 }
 
@@ -1069,7 +1067,7 @@ where
         match node {
             Node::Branch(children) => IterStackElement::Branch(children.iter()),
             Node::Leaf(Bucket::Collision(entries)) => {
-                IterStackElement::LeafCollision(entries.iter())
+                IterStackElement::LeafCollision(entries.iter_ptr())
             }
             Node::Leaf(Bucket::Single(entry)) => {
                 IterStackElement::LeafSingle(iter::once(&entry.entry))
@@ -1094,25 +1092,13 @@ where
     }
 }
 
-mod iter_utils {
-    use super::HashValue;
-
-    pub fn trie_max_height(degree: u8) -> usize {
-        let bits_per_level = (degree - 1).count_ones() as usize;
-        let hash_bits = HashValue::BITS as usize;
-
-        (hash_bits / bits_per_level) + usize::from(hash_bits % bits_per_level > 0)
-    }
-}
-
-impl<'a, K, V, P> IterPtr<'a, K, V, P>
+impl<K, V, P> IterPtr<'_, K, V, P>
 where
     K: Eq + Hash,
     P: SharedPointerKind,
 {
     fn new<H: BuildHasher + Clone>(map: &HashTrieMap<K, V, P, H>) -> IterPtr<'_, K, V, P> {
-        let mut stack: Vec<IterStackElement<'_, K, V, P>> =
-            Vec::with_capacity(iter_utils::trie_max_height(map.degree) + 1);
+        let mut stack = IterPtrStack::new();
 
         if map.size() > 0 {
             stack.push(IterStackElement::new(map.root.borrow()));
@@ -1153,7 +1139,7 @@ where
     }
 }
 
-impl<'a, K: Eq + Hash, V, P> ExactSizeIterator for IterPtr<'a, K, V, P> where P: SharedPointerKind {}
+impl<K: Eq + Hash, V, P> ExactSizeIterator for IterPtr<'_, K, V, P> where P: SharedPointerKind {}
 
 #[cfg(feature = "serde")]
 pub mod serde {

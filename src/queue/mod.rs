@@ -1,8 +1,3 @@
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at http://mozilla.org/MPL/2.0/.
- */
-
 use crate::List;
 use alloc::vec::Vec;
 use archery::*;
@@ -134,22 +129,14 @@ where
 
     #[must_use]
     pub fn peek(&self) -> Option<&T> {
-        if !self.out_list.is_empty() {
-            self.out_list.first()
-        } else {
-            self.in_list.last()
-        }
+        if !self.out_list.is_empty() { self.out_list.first() } else { self.in_list.last() }
     }
 
     #[must_use]
     pub fn dequeue(&self) -> Option<Queue<T, P>> {
         let mut new_queue = self.clone();
 
-        if new_queue.dequeue_mut() {
-            Some(new_queue)
-        } else {
-            None
-        }
+        if new_queue.dequeue_mut() { Some(new_queue) } else { None }
     }
 
     pub fn dequeue_mut(&mut self) -> bool {
@@ -316,7 +303,7 @@ where
     Initialized { vec: Vec<&'a SharedPointer<T, P>>, current: Option<usize> },
 }
 
-impl<'a, T, P> LazilyReversedListIter<'a, T, P>
+impl<T, P> LazilyReversedListIter<'_, T, P>
 where
     P: SharedPointerKind,
 {
@@ -349,7 +336,7 @@ where
                 self.next()
             }
 
-            LazilyReversedListIter::Initialized { ref vec, ref mut current } => {
+            &mut LazilyReversedListIter::Initialized { ref vec, ref mut current } => {
                 let v = current.map(|i| vec[i]);
 
                 *current = match *current {
@@ -374,7 +361,7 @@ where
     }
 }
 
-impl<'a, T, P> ExactSizeIterator for LazilyReversedListIter<'a, T, P> where P: SharedPointerKind {}
+impl<T, P> ExactSizeIterator for LazilyReversedListIter<'_, T, P> where P: SharedPointerKind {}
 
 #[cfg(feature = "serde")]
 pub mod serde {
